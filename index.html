@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Phia UGC Creator Network · Live</title>
+  <style>
+:root {
+  --phia-blue: #0843CB;
+  --phia-blue-100: #f4f7ff;
+  --phia-blue-200: #E1EBFE;
+  --phia-blue-700: #0635a3;
+  --phia-blue-800: #042573;
+
+  --bg-primary: #ffffff;
+  --bg-secondary: #FAFAFA;
+  --bg-tertiary: #F4F4F4;
+  --bg-accent: #EEF4FE;
+  --bg-positive: #E8F3EE;
+  --bg-warning: #FBEBD9;
+  --bg-negative: #F8E5E5;
+  --bg-canvas: #EFEFEF;
+
+  --fg-primary: #000000;
+  --fg-secondary: #525252;
+  --fg-tertiary: #666666;
+  --fg-disabled: #929292;
+  --fg-positive: #105F3F;
+  --fg-warning: #EB8224;
+  --fg-negative: #B43232;
+  --fg-accent: #0843CB;
+  --fg-inverse: #ffffff;
+
+  --border-primary: #E5E5E5;
+  --border-soft: #ECECEC;
+
+  --radius-sm: 2px;
+  --radius-md: 4px;
+
+  --font-sans: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', 'Inter', sans-serif;
+  --font-serif: 'Times New Roman', Georgia, serif;
+  --font-mono: 'SF Mono', 'Roboto Mono', Menlo, Consolas, monospace;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: var(--font-sans);
+  background: var(--bg-canvas);
+  color: var(--fg-primary);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  letter-spacing: -0.01em;
+}
+
+.app { max-width: 1480px; margin: 0 auto; padding: 32px 56px 80px; }
+
+.app-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--border-primary);
+  margin-bottom: 40px;
+}
+
+.brand { display: flex; align-items: baseline; gap: 12px; }
+.brand-logo { font-family: var(--font-serif); font-style: italic; font-size: 32px; letter-spacing: -0.02em; }
+.brand-divider { color: var(--fg-disabled); font-size: 18px; font-weight: 300; }
+.brand-program { font-size: 14px; font-weight: 500; color: var(--fg-secondary); text-transform: uppercase; letter-spacing: 0.08em; }
+
+.header-meta { display: flex; align-items: center; gap: 16px; font-size: 12px; font-family: var(--font-mono); color: var(--fg-tertiary); }
+.sync-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--fg-positive); margin-right: 6px; animation: pulse 2s infinite; }
+.sync-dot.warn { background: var(--fg-warning); }
+.sync-dot.error { background: var(--fg-negative); }
+@keyframes pulse { 0%,100%{opacity:1;} 50%{opacity:0.4;} }
+
+.refresh-btn { background: var(--fg-primary); color: var(--fg-inverse); border: none; padding: 8px 18px; font-family: var(--font-sans); font-size: 12px; font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase; border-radius: var(--radius-sm); cursor: pointer; }
+.refresh-btn:hover { opacity: 0.85; }
+.refresh-btn:disabled { opacity: 0.4; cursor: wait; }
+
+/* SETUP BANNER */
+.setup-banner {
+  background: var(--bg-warning);
+  border: 1px solid var(--fg-warning);
+  padding: 20px 24px;
+  margin-bottom: 32px;
+  display: flex;
+  gap: 20px;
+  align-items: center;
+  border-radius: var(--radius-sm);
+}
+.setup-icon { font-size: 24px; }
+.setup-text { flex: 1; }
+.setup-title { font-weight: 600; margin-bottom: 4px; font-size: 14px; }
+.setup-body { font-size: 13px; line-height: 1.5; color: var(--fg-secondary); }
+.setup-body code { background: rgba(0,0,0,0.08); padding: 2px 6px; border-radius: 2px; font-family: var(--font-mono); font-size: 12px; }
+
+.hero { margin-bottom: 48px; max-width: 720px; }
+.hero h1 { font-family: var(--font-serif); font-size: 56px; line-height: 1.05; font-weight: 400; letter-spacing: -0.02em; margin-bottom: 16px; }
+.hero h1 em { font-style: italic; color: var(--fg-accent); }
+.hero-subtitle { font-size: 16px; line-height: 1.6; color: var(--fg-secondary); max-width: 560px; }
+
+.kpi-strip { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1px; background: var(--border-primary); border: 1px solid var(--border-primary); margin-bottom: 48px; }
+.kpi { background: var(--bg-primary); padding: 24px 20px; display: flex; flex-direction: column; gap: 8px; }
+.kpi-label { font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.08em; color: var(--fg-tertiary); }
+.kpi-value { font-family: var(--font-serif); font-size: 36px; line-height: 1; font-weight: 400; letter-spacing: -0.02em; }
+.kpi-delta { font-size: 12px; font-family: var(--font-mono); color: var(--fg-positive); }
+.kpi-delta.warn { color: var(--fg-warning); }
+.kpi-delta.muted { color: var(--fg-tertiary); }
+
+.filter-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; gap: 24px; flex-wrap: wrap; }
+.filter-tabs { display: flex; gap: 4px; background: var(--bg-primary); padding: 4px; border: 1px solid var(--border-primary); border-radius: var(--radius-sm); flex-wrap: wrap; }
+.filter-tab { padding: 8px 16px; font-size: 13px; font-weight: 500; color: var(--fg-secondary); background: transparent; border: none; cursor: pointer; border-radius: var(--radius-sm); transition: all 0.15s; white-space: nowrap; }
+.filter-tab:hover { color: var(--fg-primary); }
+.filter-tab.active { background: var(--fg-primary); color: var(--fg-inverse); }
+.filter-tab .count { font-family: var(--font-mono); font-size: 11px; margin-left: 6px; opacity: 0.7; }
+
+.search { display: flex; align-items: center; background: var(--bg-primary); border: 1px solid var(--border-primary); padding: 8px 14px; border-radius: var(--radius-sm); width: 280px; }
+.search input { border: none; outline: none; background: transparent; font-family: var(--font-sans); font-size: 13px; width: 100%; }
+.search input::placeholder { color: var(--fg-disabled); }
+
+.section-label { font-family: var(--font-serif); font-size: 28px; font-weight: 400; font-style: italic; margin-bottom: 20px; }
+.section-label .count { font-style: normal; font-family: var(--font-mono); font-size: 14px; color: var(--fg-tertiary); margin-left: 12px; letter-spacing: 0.04em; }
+
+.roster { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; margin-bottom: 64px; }
+
+.creator-card { background: var(--bg-primary); border: 1px solid var(--border-primary); padding: 20px; border-radius: var(--radius-sm); transition: all 0.2s; cursor: pointer; display: flex; flex-direction: column; gap: 14px; position: relative; }
+.creator-card:hover { border-color: var(--fg-primary); box-shadow: 0 4px 16px rgba(0,0,0,0.06); }
+.creator-card.error-card { border-style: dashed; opacity: 0.7; }
+
+.creator-top { display: flex; align-items: flex-start; gap: 12px; }
+
+.avatar { width: 48px; height: 48px; border-radius: 50%; background: linear-gradient(135deg, var(--phia-blue) 0%, var(--phia-blue-700) 100%); display: flex; align-items: center; justify-content: center; color: var(--fg-inverse); font-family: var(--font-serif); font-style: italic; font-size: 18px; flex-shrink: 0; letter-spacing: -0.02em; background-size: cover; background-position: center; }
+
+.creator-meta { flex: 1; min-width: 0; }
+.creator-name { font-size: 14px; font-weight: 500; margin-bottom: 2px; letter-spacing: -0.01em; }
+.creator-handle { font-family: var(--font-mono); font-size: 12px; color: var(--fg-tertiary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.status-pill { display: inline-flex; align-items: center; gap: 4px; font-size: 10px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.06em; padding: 4px 8px; border-radius: 100px; white-space: nowrap; flex-shrink: 0; }
+.status-pill.live { background: var(--bg-positive); color: var(--fg-positive); }
+.status-pill.private { background: var(--bg-warning); color: var(--fg-warning); }
+.status-pill.error { background: var(--bg-negative); color: var(--fg-negative); }
+.status-pill.loading { background: var(--bg-tertiary); color: var(--fg-tertiary); }
+.status-pill .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+
+.creator-stats { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 4px; padding-top: 12px; border-top: 1px solid var(--border-soft); }
+.stat { display: flex; flex-direction: column; gap: 2px; }
+.stat-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--fg-tertiary); font-weight: 500; }
+.stat-value { font-family: var(--font-mono); font-size: 14px; font-weight: 500; }
+.stat-value.muted { color: var(--fg-disabled); }
+
+.creator-footer { display: flex; justify-content: space-between; align-items: center; font-size: 11px; font-family: var(--font-mono); color: var(--fg-tertiary); }
+.group-tag { background: var(--bg-tertiary); color: var(--fg-secondary); padding: 2px 8px; border-radius: var(--radius-sm); font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; font-weight: 500; font-family: var(--font-sans); }
+
+/* Drill-down panel (same as prototype) */
+.drill-panel { position: fixed; top: 0; right: 0; width: 480px; max-width: 100vw; height: 100vh; background: var(--bg-primary); border-left: 1px solid var(--border-primary); box-shadow: -8px 0 32px rgba(0,0,0,0.08); transform: translateX(100%); transition: transform 0.3s ease; overflow-y: auto; z-index: 1000; }
+.drill-panel.open { transform: translateX(0); }
+.drill-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.4); opacity: 0; pointer-events: none; transition: opacity 0.3s; z-index: 999; }
+.drill-overlay.open { opacity: 1; pointer-events: all; }
+.drill-content { padding: 32px; }
+.drill-close { background: transparent; border: 1px solid var(--border-primary); width: 32px; height: 32px; border-radius: 50%; cursor: pointer; font-size: 16px; display: flex; align-items: center; justify-content: center; margin-bottom: 24px; }
+.drill-close:hover { background: var(--bg-secondary); border-color: var(--fg-primary); }
+.drill-header { display: flex; align-items: flex-start; gap: 16px; margin-bottom: 32px; padding-bottom: 24px; border-bottom: 1px solid var(--border-primary); }
+.drill-avatar { width: 64px; height: 64px; border-radius: 50%; background: linear-gradient(135deg, var(--phia-blue) 0%, var(--phia-blue-700) 100%); display: flex; align-items: center; justify-content: center; color: var(--fg-inverse); font-family: var(--font-serif); font-style: italic; font-size: 24px; flex-shrink: 0; background-size: cover; background-position: center; }
+.drill-name { font-size: 22px; font-weight: 500; margin-bottom: 4px; }
+.drill-handle { font-family: var(--font-mono); font-size: 14px; color: var(--fg-tertiary); margin-bottom: 8px; }
+.drill-bio { font-size: 13px; line-height: 1.5; color: var(--fg-secondary); margin-top: 12px; padding: 12px; background: var(--bg-secondary); border-radius: var(--radius-sm); }
+
+.drill-stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--border-primary); border: 1px solid var(--border-primary); margin-bottom: 32px; }
+.drill-stat { background: var(--bg-primary); padding: 16px; }
+.drill-stat-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--fg-tertiary); font-weight: 500; margin-bottom: 6px; }
+.drill-stat-value { font-family: var(--font-serif); font-size: 28px; line-height: 1; letter-spacing: -0.02em; }
+
+.drill-section-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--fg-tertiary); font-weight: 500; margin-bottom: 12px; }
+
+.recent-post { display: flex; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--border-soft); cursor: pointer; transition: background 0.15s; }
+.recent-post:hover { background: var(--bg-secondary); }
+.post-thumb { width: 60px; height: 60px; border-radius: var(--radius-sm); background: var(--bg-tertiary); flex-shrink: 0; background-size: cover; background-position: center; }
+.post-thumb.phia-tagged { box-shadow: 0 0 0 2px var(--phia-blue); }
+.post-meta { flex: 1; min-width: 0; }
+.post-caption { font-size: 12px; line-height: 1.4; color: var(--fg-secondary); margin-bottom: 6px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.post-stats { display: flex; gap: 12px; font-family: var(--font-mono); font-size: 11px; color: var(--fg-tertiary); }
+.phia-badge { display: inline-block; background: var(--phia-blue); color: var(--fg-inverse); font-size: 9px; padding: 1px 6px; border-radius: 100px; margin-left: 4px; font-weight: 600; letter-spacing: 0.04em; vertical-align: middle; }
+
+.app-footer { border-top: 1px solid var(--border-primary); padding-top: 24px; margin-top: 48px; display: flex; justify-content: space-between; align-items: center; font-family: var(--font-mono); font-size: 11px; color: var(--fg-tertiary); }
+.footer-note em { font-family: var(--font-serif); font-style: italic; color: var(--fg-secondary); }
+
+/* Loading skeleton */
+.skeleton { background: linear-gradient(90deg, var(--bg-tertiary) 25%, var(--bg-secondary) 50%, var(--bg-tertiary) 75%); background-size: 200% 100%; animation: shimmer 1.4s infinite; border-radius: var(--radius-sm); }
+@keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+
+@media (max-width: 1100px) { .kpi-strip { grid-template-columns: repeat(3, 1fr); } .app { padding: 32px 32px 80px; } }
+@media (max-width: 700px) { .app { padding: 24px 20px 60px; } .hero h1 { font-size: 36px; } .kpi-strip { grid-template-columns: repeat(2, 1fr); } .roster { grid-template-columns: 1fr; } .drill-panel { width: 100vw; } .filter-row { flex-direction: column; align-items: stretch; } .search { width: 100%; } .filter-tabs { overflow-x: auto; } }
+  </style>
+</head>
+<body>
+<div class="app">
+
+  <header class="app-header">
+    <div class="brand">
+      <span class="brand-logo">phia</span>
+      <span class="brand-divider">/</span>
+      <span class="brand-program">UGC Creator Network · Live</span>
+    </div>
+    <div class="header-meta">
+      <span><span class="sync-dot" id="status-dot"></span><span id="status-text">Idle</span></span>
+      <span id="last-sync">Never synced</span>
+      <button class="refresh-btn" id="refresh-btn" onclick="loadAllCreators()">Refresh</button>
+    </div>
+  </header>
+
+  <div id="setup-banner" class="setup-banner" style="display:none;">
+    <div class="setup-icon">⚠️</div>
+    <div class="setup-text">
+      <div class="setup-title">Setup needed — paste your Phia credentials</div>
+      <div class="setup-body">
+        Open this file in a code editor (or CodePen) and find the <code>PHIA_CREDS</code> block at the top of the script. Paste in your <code>IG_USER_ID</code> and <code>ACCESS_TOKEN</code> from your existing @phiaco dashboard. Save, reload. See <em>setup-guide-LIVE.md</em> for step-by-step.
+      </div>
+    </div>
+  </div>
+
+  <section class="hero">
+    <h1>Creator Network <em>Live View</em></h1>
+    <p class="hero-subtitle">All 27 creators in the @phiaco UGC program, pulled live from Instagram every time you hit refresh. Public data only — follower counts, recent posts, engagement.</p>
+  </section>
+
+  <section class="kpi-strip" id="kpi-strip"></section>
+
+  <div class="filter-row">
+    <div class="filter-tabs" id="filter-tabs"></div>
+    <div class="search">
+      <input type="text" id="search" placeholder="Search creator or @handle…">
+    </div>
+  </div>
+
+  <h2 class="section-label">The Roster <span class="count" id="roster-count">loading…</span></h2>
+  <div class="roster" id="roster"></div>
+
+  <footer class="app-footer">
+    <div class="footer-note">Live data via Meta's Business Discovery API · <em>read-only, public profiles only.</em></div>
+    <div>v1.0 · live</div>
+  </footer>
+
+</div>
+
+<div class="drill-overlay" id="overlay" onclick="closeDrill()"></div>
+<aside class="drill-panel" id="drill-panel"></aside>
+<script>
+// =============================================================================
+// PHIA CREDS — paste your existing @phiaco IG values here.
+// You already have these in your @phiaco "Live IG API Command Center" CodePen.
+// Open that pen → JS panel → look for IG_USER_ID and ACCESS_TOKEN.
+// =============================================================================
+const PHIA_CREDS = {
+  IG_USER_ID: "17841412067430721",
+  ACCESS_TOKEN: "EAAcK6cbIZB4oBRRNqhUZCQUCpMyh2Eo0rp4gOkjPV5G4f7xgTqJxxhKs8HGULmy9agAbXEnuaZCbcIkGeHat1mDvFGO6X4u7fHwv5IpXY6ZCALDWTis6w6E5PtxV7FG0r7V6Q0RRKL0v4z5AGOvZBlsihzu8GoPu0v0UZCjP7bds3bMlAlCaZAJYpIK56RRckgG",
+  API_VERSION: "v25.0"
+};
+
+// =============================================================================
+// CREATORS — synced from your UGC Master Tracker (Joy Navarro removed).
+// Edit handles here if any are wrong. `handle` must match the IG username
+// EXACTLY (no @, no spaces, lowercase).
+// =============================================================================
+const CREATORS = [
+  { name: "Mónica Oliveira",          handle: "monica.fitchecks",          group: "G2 City/Clean", started: "8/1/25" },
+  { name: "Vittoria Vieira",          handle: "vittoriastylesecrets",      group: "G3 Manychat",   started: "8/1/25" },
+  { name: "Victoria Serragiotto",     handle: "fashionwithviccc",          group: "G3 Manychat",   started: "10/1/25" },
+  { name: "Riley Metz",               handle: "style.with.riley",          group: "G3 Manychat",   started: "2/9" },
+  { name: "Kaelyn Metz",              handle: "styledwithkaelyn",          group: "G3 Manychat",   started: "2/9" },
+  { name: "Paige Koroll",             handle: "fashionfindspaige",         group: "G1 College",    started: "2/9" },
+  { name: "Hailey Choi",              handle: "stylewithchails",           group: "Testing",       started: "2/9" },
+  { name: "Shanel Ge",                handle: "stylewithjiaa",             group: "G3 Manychat",   started: "2/9" },
+  { name: "Roxy D'Oliveira",          handle: "stylewithroxy",             group: "Testing",       started: "2/16" },
+  { name: "Lana Tamborella",          handle: "stylewithlana1",            group: "G2 City/Clean", started: "3/1" },
+  { name: "Sarah Alzuraiqi",          handle: "fitswithsar",               group: "Testing",       started: "3/1" },
+  { name: "Andrea Pellot",            handle: "closetof.andrea",           group: "Testing",       started: "3/1" },
+  { name: "Rachel Chang",             handle: "stylewithrachell",          group: "Testing",       started: "3/1" },
+  { name: "Madelyn Abernathy",        handle: "madelyn.fitss",             group: "Testing",       started: "3/1" },
+  { name: "Alexandra Cichowicz",      handle: "fitsbyalexandra",           group: "G4 Talking",    started: "3/16" },
+  { name: "Abby Edwards",             handle: "abbyyfashion",              group: "G4 Talking",    started: "3/23" },
+  { name: "Autumn Garges",            handle: "stylewithautumn27",         group: "Testing",       started: "3/23" },
+  { name: "Jordan Hogan",             handle: "jordan.closetinspo",        group: "Testing",       started: "3/1" },
+  { name: "Aish Trisha Govindaswamy", handle: "aishfashionfinds",          group: "G1 College",    started: "3/1" },
+  { name: "Olivia LoSauro",           handle: "oliviakatesfashionfinds",   group: "Testing",       started: "3/30" },
+  { name: "Lizzy Breibart",           handle: "zoeysfashionfinds",         group: "G1 College",    started: "4/1" },
+  { name: "Sophia Ramos",             handle: "attirewsophia",             group: "G1 College",    started: "4/8" },
+  { name: "Michaela Verrico",         handle: "michaelaonthelook",         group: "G2 City/Clean", started: "4/13 (trial)" },
+  { name: "Cameron Theirer (Stormy)", handle: "Stormystylesecret",         group: "G2 City/Clean", started: "—" },
+  { name: "Krupa Mysore",             handle: "heyitskrupa",               group: "Internal",      started: "—" },
+  { name: "Margaux Augier",           handle: "styledbymargies",           group: "Testing",       started: "—" }
+];
+// Note: Samantha Violet (handle TBD) excluded until handle confirmed.
+
+// =============================================================================
+// HELPERS
+// =============================================================================
+const $ = (id) => document.getElementById(id);
+const fmt = (n) => n >= 1000000 ? (n/1000000).toFixed(1) + 'M' : n >= 1000 ? (n/1000).toFixed(1) + 'K' : n.toString();
+const fmtFull = (n) => (n||0).toLocaleString('en-US');
+const initials = (name) => name.split(' ').filter(p=>p[0]&&!p[0].match(/[(\[]/)).slice(0,2).map(p=>p[0]).join('').toUpperCase();
+
+let currentFilter = 'all';
+let currentSearch = '';
+let CREATOR_DATA = []; // populated after fetching
+
+// =============================================================================
+// SETUP CHECK
+// =============================================================================
+function isConfigured() {
+  return PHIA_CREDS.IG_USER_ID && PHIA_CREDS.ACCESS_TOKEN
+      && PHIA_CREDS.IG_USER_ID.length > 5 && PHIA_CREDS.ACCESS_TOKEN.length > 20;
+}
+
+// =============================================================================
+// DATA FETCH — Business Discovery API
+// One batched call to Meta returns all 27 creators' public data.
+// =============================================================================
+async function loadAllCreators() {
+  if (!isConfigured()) {
+    initWithMockData();
+    return;
+  }
+
+  setStatus('loading', 'Fetching live data…');
+
+  try {
+    const BASE = `https://graph.facebook.com/${PHIA_CREDS.API_VERSION}/`;
+    const TOKEN = PHIA_CREDS.ACCESS_TOKEN;
+    const IG_ID = PHIA_CREDS.IG_USER_ID;
+
+    // Fetch all creators in parallel using individual GET requests
+    const results = await Promise.all(CREATORS.map(async (creator) => {
+      try {
+        const fields = `business_discovery.username(${encodeURIComponent(creator.handle)}){username,name,biography,website,profile_picture_url,followers_count,follows_count,media_count,media.limit(25){caption,like_count,comments_count,timestamp,permalink,media_type,media_url,thumbnail_url}}`;
+        const url = `${BASE}${IG_ID}?fields=${fields}&access_token=${TOKEN}`;
+        const res = await fetch(url);
+        const json = await res.json();
+        if (json.error) return { ...creator, status: 'error', error: json.error.message };
+        const bd = json.business_discovery;
+        if (!bd) return { ...creator, status: 'error', error: 'No business discovery data' };
+        const media = bd.media && bd.media.data ? bd.media.data : [];
+        const recentMedia = media.slice(0, 10);
+        let engRate = 0;
+        if (recentMedia.length > 0 && bd.followers_count > 0) {
+          const totalEng = recentMedia.reduce((s, p) => s + (p.like_count || 0) + (p.comments_count || 0), 0);
+          engRate = totalEng / recentMedia.length / bd.followers_count;
+        }
+        const weekAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
+        const postsThisWeek = media.filter(p => p.timestamp && new Date(p.timestamp) > weekAgo).length;
+        const phiaPosts = media.filter(p => p.caption && p.caption.toLowerCase().includes('@phiaco')).length;
+        const now = new Date();
+        return {
+          ...creator,
+          status: 'live',
+          username: bd.username,
+          name: bd.name,
+          bio: bd.biography,
+          website: bd.website,
+          avatar: bd.profile_picture_url,
+          followers: bd.followers_count,
+          following: bd.follows_count,
+          totalPosts: bd.media_count,
+          postsThisWeek,
+          phiaPosts,
+          engRate,
+          recentMedia: media,
+          fetchedAt: now.toISOString()
+        };
+      } catch (e) {
+        return { ...creator, status: 'error', error: e.message };
+      }
+    }));
+
+    CREATOR_DATA = results;
+    renderAll();
+    setStatus('live', 'Last sync ' + new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}));
+  } catch (e) {
+    setStatus('error', 'Fetch failed: ' + e.message);
+    initWithMockData();
+  }
+}
+
+function setStatus(state, text) {
+  const dot = $('status-dot');
+  dot.classList.remove('warn', 'error');
+  if (state === 'error') dot.classList.add('error');
+  else if (state === 'loading' || state === 'private') dot.classList.add('warn');
+  $('status-text').textContent = text;
+}
+
+// =============================================================================
+// FALLBACK — show creators in pending state if not configured
+// =============================================================================
+function initWithMockData() {
+  CREATOR_DATA = CREATORS.map(c => ({
+    ...c, status: 'loading', followers: 0, posts_total: 0, eng_rate: 0, posts_week: 0
+  }));
+  renderAll();
+}
+
+// =============================================================================
+// RENDER: KPI STRIP
+// =============================================================================
+function renderKPIs() {
+  const live = CREATOR_DATA.filter(c => c.status === 'live');
+  const totalCreators = CREATOR_DATA.length;
+  const liveCount = live.length;
+  const totalReach = live.reduce((s, c) => s + (c.followers || 0), 0);
+  const postsThisWeek = live.reduce((s, c) => s + (c.posts_week || 0), 0);
+  const phiaPostsTotal = live.reduce((s, c) => s + (c.phia_posts_total || 0), 0);
+  const avgEng = live.length ? (live.reduce((s, c) => s + (c.eng_rate || 0), 0) / live.length).toFixed(1) : '—';
+
+  $('kpi-strip').innerHTML = `
+    <div class="kpi">
+      <div class="kpi-label">Creators</div>
+      <div class="kpi-value">${totalCreators}</div>
+      <div class="kpi-delta ${liveCount === totalCreators ? '' : 'warn'}">${liveCount}/${totalCreators} live</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Combined Reach</div>
+      <div class="kpi-value">${fmt(totalReach)}</div>
+      <div class="kpi-delta muted">aggregate followers</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Posts (Week)</div>
+      <div class="kpi-value">${postsThisWeek}</div>
+      <div class="kpi-delta muted">across all creators</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Avg Engagement</div>
+      <div class="kpi-value">${avgEng}<span style="font-size:18px;">${avgEng !== '—' ? '%' : ''}</span></div>
+      <div class="kpi-delta muted">per post / followers</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Phia-Tagged</div>
+      <div class="kpi-value">${phiaPostsTotal}</div>
+      <div class="kpi-delta muted">in last 25 posts</div>
+    </div>
+  `;
+}
+
+// =============================================================================
+// RENDER: FILTERS
+// =============================================================================
+function renderFilters() {
+  const counts = {
+    all: CREATOR_DATA.length,
+    live: CREATOR_DATA.filter(c => c.status === 'live').length,
+    private: CREATOR_DATA.filter(c => c.status === 'private').length,
+    error: CREATOR_DATA.filter(c => c.status === 'error').length,
+    G1: CREATOR_DATA.filter(c => c.group.startsWith('G1')).length,
+    G2: CREATOR_DATA.filter(c => c.group.startsWith('G2')).length,
+    G3: CREATOR_DATA.filter(c => c.group.startsWith('G3')).length,
+    G4: CREATOR_DATA.filter(c => c.group.startsWith('G4')).length,
+    Testing: CREATOR_DATA.filter(c => c.group === 'Testing').length
+  };
+  const tabs = [
+    { key: 'all', label: 'All' },
+    { key: 'live', label: 'Live' },
+    { key: 'private', label: 'Personal Acct' },
+    { key: 'error', label: 'Errors' },
+    { key: 'G1', label: 'G1 College' },
+    { key: 'G2', label: 'G2 City/Clean' },
+    { key: 'G3', label: 'G3 Manychat' },
+    { key: 'G4', label: 'G4 Talking' },
+    { key: 'Testing', label: 'Testing' }
+  ];
+  $('filter-tabs').innerHTML = tabs.map(t => `
+    <button class="filter-tab ${currentFilter === t.key ? 'active' : ''}" onclick="setFilter('${t.key}')">
+      ${t.label}<span class="count">${counts[t.key]}</span>
+    </button>
+  `).join('');
+}
+
+function setFilter(key) {
+  currentFilter = key;
+  renderFilters();
+  renderRoster();
+}
+
+// =============================================================================
+// RENDER: ROSTER
+// =============================================================================
+function renderRoster() {
+  let filtered = CREATOR_DATA;
+  if (['live', 'private', 'error', 'loading'].includes(currentFilter)) {
+    filtered = filtered.filter(c => c.status === currentFilter);
+  } else if (currentFilter !== 'all') {
+    if (currentFilter === 'Testing') filtered = filtered.filter(c => c.group === 'Testing');
+    else filtered = filtered.filter(c => c.group.startsWith(currentFilter));
+  }
+  if (currentSearch) {
+    const s = currentSearch.toLowerCase();
+    filtered = filtered.filter(c => c.name.toLowerCase().includes(s) || c.handle.toLowerCase().includes(s));
+  }
+
+  $('roster-count').textContent = `${filtered.length} ${filtered.length === 1 ? 'creator' : 'creators'}`;
+  $('roster').innerHTML = filtered.map((c) => {
+    const idx = CREATOR_DATA.indexOf(c);
+    const statusLabel = { live: 'live', private: 'personal', error: 'error', loading: 'loading' }[c.status] || c.status;
+    const isLive = c.status === 'live';
+    const avatarStyle = c.profile_pic ? `style="background-image:url('${c.profile_pic}')"` : '';
+    return `
+    <div class="creator-card ${c.status === 'error' ? 'error-card' : ''}" onclick="openDrill(${idx})">
+      <div class="creator-top">
+        <div class="avatar" ${avatarStyle}>${c.profile_pic ? '' : initials(c.name)}</div>
+        <div class="creator-meta">
+          <div class="creator-name">${c.name}</div>
+          <div class="creator-handle">@${c.handle}</div>
+        </div>
+        <span class="status-pill ${c.status}"><span class="dot"></span>${statusLabel}</span>
+      </div>
+      <div class="creator-stats">
+        <div class="stat">
+          <div class="stat-label">Followers</div>
+          <div class="stat-value ${!isLive ? 'muted' : ''}">${isLive ? fmt(c.followers) : '—'}</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Posts</div>
+          <div class="stat-value ${!isLive ? 'muted' : ''}">${isLive ? c.posts_total : '—'}</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Eng Rate</div>
+          <div class="stat-value ${!isLive ? 'muted' : ''}">${isLive ? c.eng_rate + '%' : '—'}</div>
+        </div>
+      </div>
+      <div class="creator-footer">
+        <span class="group-tag">${c.group}</span>
+        <span>${isLive ? c.posts_week + ' posts/wk' : (c.error || 'pending')}</span>
+      </div>
+    </div>
+  `}).join('');
+}
+
+// =============================================================================
+// DRILL-DOWN PANEL
+// =============================================================================
+function openDrill(idx) {
+  const c = CREATOR_DATA[idx];
+  const isLive = c.status === 'live';
+  const avatarStyle = c.profile_pic ? `style="background-image:url('${c.profile_pic}')"` : '';
+
+  let inner = `
+    <div class="drill-content">
+      <button class="drill-close" onclick="closeDrill()">×</button>
+      <div class="drill-header">
+        <div class="drill-avatar" ${avatarStyle}>${c.profile_pic ? '' : initials(c.name)}</div>
+        <div>
+          <div class="drill-name">${c.full_name || c.name}</div>
+          <div class="drill-handle">@${c.handle}</div>
+          <span class="status-pill ${c.status}"><span class="dot"></span>${c.status}</span>
+          ${c.bio ? `<div class="drill-bio">${escapeHTML(c.bio)}</div>` : ''}
+        </div>
+      </div>
+  `;
+
+  if (isLive) {
+    inner += `
+      <div class="drill-stats-grid">
+        <div class="drill-stat"><div class="drill-stat-label">Followers</div><div class="drill-stat-value">${fmtFull(c.followers)}</div></div>
+        <div class="drill-stat"><div class="drill-stat-label">Following</div><div class="drill-stat-value">${fmtFull(c.following)}</div></div>
+        <div class="drill-stat"><div class="drill-stat-label">Total Posts</div><div class="drill-stat-value">${c.posts_total}</div></div>
+        <div class="drill-stat"><div class="drill-stat-label">Engagement Rate</div><div class="drill-stat-value">${c.eng_rate}%</div></div>
+        <div class="drill-stat"><div class="drill-stat-label">Posts (Week)</div><div class="drill-stat-value">${c.posts_week}</div></div>
+        <div class="drill-stat"><div class="drill-stat-label">Phia-Tagged</div><div class="drill-stat-value">${c.phia_posts_total || 0}</div></div>
+      </div>
+      <div class="drill-section-label">Recent Posts</div>
+      <div>
+        ${(c.recent_media || []).slice(0, 10).map(m => {
+          const isPhia = /phia(co)?/i.test(m.caption || '');
+          const thumb = m.thumbnail_url || m.media_url || '';
+          const time = new Date(m.timestamp).toLocaleDateString();
+          return `
+            <div class="recent-post" onclick="window.open('${m.permalink}','_blank')">
+              <div class="post-thumb ${isPhia ? 'phia-tagged' : ''}" ${thumb ? `style="background-image:url('${thumb}')"` : ''}></div>
+              <div class="post-meta">
+                <div class="post-caption">${escapeHTML(m.caption || '(no caption)')}${isPhia ? '<span class="phia-badge">PHIA</span>' : ''}</div>
+                <div class="post-stats">
+                  <span>${m.media_type}</span>
+                  <span>♥ ${fmt(m.like_count || 0)}</span>
+                  <span>💬 ${m.comments_count || 0}</span>
+                  <span>${time}</span>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    `;
+  } else {
+    const errorMsg = c.status === 'private'
+      ? `${c.name.split(' ')[0]}'s Instagram is set to Personal. Business Discovery only works on Business or Creator accounts. Ask them to switch in Settings → Account → Switch to Professional Account.`
+      : c.status === 'error'
+        ? `Error from Meta: ${c.error || 'unknown'}. Double-check the handle is correct (case-sensitive, no @).`
+        : 'Configure your access token to see live data.';
+    inner += `
+      <div style="padding:24px; background:var(--bg-secondary); border-radius:var(--radius-sm); color:var(--fg-secondary); font-size:13px; line-height:1.5;">
+        ${errorMsg}
+      </div>
+    `;
+  }
+
+  inner += `
+      <div style="margin-top:32px; font-family:var(--font-mono); font-size:11px; color:var(--fg-tertiary);">
+        Group: ${c.group} · Started: ${c.started}${c.website ? ` · <a href="${c.website}" target="_blank" style="color:var(--phia-blue);">${c.website}</a>` : ''}
+      </div>
+    </div>
+  `;
+
+  $('drill-panel').innerHTML = inner;
+  $('drill-panel').classList.add('open');
+  $('overlay').classList.add('open');
+}
+
+function closeDrill() {
+  $('drill-panel').classList.remove('open');
+  $('overlay').classList.remove('open');
+}
+
+function escapeHTML(s) {
+  return (s || '').replace(/[&<>'"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]));
+}
+
+// =============================================================================
+// SEARCH
+// =============================================================================
+$('search').addEventListener('input', (e) => {
+  currentSearch = e.target.value;
+  renderRoster();
+});
+
+// =============================================================================
+// INIT
+// =============================================================================
+function renderAll() {
+  renderKPIs();
+  renderFilters();
+  renderRoster();
+}
+
+// First load
+if (isConfigured()) {
+  loadAllCreators();
+} else {
+  $('setup-banner').style.display = 'flex';
+  setStatus('error', 'Not configured');
+  initWithMockData();
+}
+ 
+</script>
+</body>
+</html>
